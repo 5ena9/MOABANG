@@ -20,17 +20,9 @@ import {
 } from "./api/subscriptionApi";
 
 import { TOKEN_KEY, USER_KEY, getErrorMessage } from "./api/client";
-import { mockPosts } from "./mock/posts";
 
 import "./App.css";
 import "./components/PostStatus.css";
-
-// 예시 게시글
-const examplePosts = mockPosts.map((post) => ({
-  ...post,
-  id: `mock-${post.id}`,
-  isMock: true,
-}));
 
 // 새로고침해도 로그인 유지
 const loadSavedUser = () => {
@@ -147,7 +139,7 @@ function App() {
         await unsubscribeCategory(categoryId);
 
         setSubscribedCategoryIds((prev) =>
-          prev.filter((id) => id !== categoryId)
+          prev.filter((id) => id !== categoryId),
         );
       } else {
         await subscribeCategory(categoryId);
@@ -172,35 +164,15 @@ function App() {
         const data = await getMyFeed();
         setPosts(data);
       } else {
-        // 실제 서버 게시글 불러오기
         const data = await getPosts({
           categoryId: selectedCategoryId,
           keyword,
           sort,
         });
-
-        // 예시 게시글 카테고리 필터링
-        const filteredExamplePosts = examplePosts.filter((post) => {
-          const matchesCategory =
-            selectedCategoryId === null ||
-            post.categoryId === selectedCategoryId;
-
-          const matchesKeyword =
-            !keyword ||
-            `${post.title} ${post.content}`
-              .toLowerCase()
-              .includes(keyword.toLowerCase());
-
-          return matchesCategory && matchesKeyword;
-        });
-
-        // 실제 게시글과 예시 게시글 합치기
-        setPosts([...data, ...filteredExamplePosts]);
+        setPosts(data);
       }
     } catch (err) {
-      setError(
-        getErrorMessage(err, "게시글을 불러오지 못했습니다.")
-      );
+      setError(getErrorMessage(err, "게시글을 불러오지 못했습니다."));
     } finally {
       setLoading(false);
     }
@@ -248,35 +220,12 @@ function App() {
 
       await loadPosts();
     } catch (err) {
-      alert(
-        getErrorMessage(err, "게시글 등록에 실패했습니다.")
-      );
+      alert(getErrorMessage(err, "게시글 등록에 실패했습니다."));
     }
   };
 
-  // 게시글 수정
   const handleUpdatePost = async (postData) => {
-    const targetPost = posts.find(
-      (post) => post.id === selectedPostId
-    );
-
     try {
-      // 예시 게시글은 화면에서만 수정
-      if (targetPost?.isMock) {
-        setPosts((prev) =>
-          prev.map((post) =>
-            post.id === selectedPostId
-              ? { ...post, ...postData }
-              : post
-          )
-        );
-
-        alert("예시 게시글이 수정되었습니다.");
-        setFormMode(null);
-        return;
-      }
-
-      // 실제 게시글은 서버에서 수정
       await updatePost(selectedPostId, postData);
 
       alert("게시글이 수정되었습니다.");
@@ -284,9 +233,7 @@ function App() {
 
       await loadPosts();
     } catch (err) {
-      alert(
-        getErrorMessage(err, "게시글 수정에 실패했습니다.")
-      );
+      alert(getErrorMessage(err, "게시글 수정에 실패했습니다."));
     }
   };
 
@@ -296,22 +243,7 @@ function App() {
       return;
     }
 
-    const targetPost = posts.find(
-      (post) => post.id === postId
-    );
-
     try {
-      // 예시 게시글은 화면에서만 삭제
-      if (targetPost?.isMock) {
-        setPosts((prev) =>
-          prev.filter((post) => post.id !== postId)
-        );
-
-        setSelectedPostId(null);
-        alert("예시 게시글이 삭제되었습니다.");
-        return;
-      }
-
       // 실제 게시글은 서버에서 삭제
       await deletePost(postId);
 
@@ -320,19 +252,15 @@ function App() {
 
       await loadPosts();
     } catch (err) {
-      alert(
-        getErrorMessage(err, "게시글 삭제에 실패했습니다.")
-      );
+      alert(getErrorMessage(err, "게시글 삭제에 실패했습니다."));
     }
   };
 
   // 현재 선택된 게시글
-  const selectedPost = posts.find(
-    (post) => post.id === selectedPostId
-  );
+  const selectedPost = posts.find((post) => post.id === selectedPostId);
 
   const selectedCategory = categories.find(
-    (cat) => cat.categoryId === selectedCategoryId
+    (cat) => cat.categoryId === selectedCategoryId,
   );
 
   const isCurrentCategorySubscribed =
@@ -410,7 +338,8 @@ function App() {
                 <div className="board-top-left">
                   {isFeedMode ? (
                     <span className="feed-badge">
-                      구독 중인 카테고리 {subscribedCategoryIds.length}개 · 최신순
+                      구독 중인 카테고리 {subscribedCategoryIds.length}개 ·
+                      최신순
                     </span>
                   ) : (
                     <select
@@ -459,9 +388,7 @@ function App() {
                 post={formMode === "edit" ? selectedPost : null}
                 categories={categories}
                 onSubmit={
-                  formMode === "edit"
-                    ? handleUpdatePost
-                    : handleCreatePost
+                  formMode === "edit" ? handleUpdatePost : handleCreatePost
                 }
                 onCancel={() => setFormMode(null)}
               />
