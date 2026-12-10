@@ -1,17 +1,20 @@
-import { useState } from 'react';
-import client from '../api/client';
-import './Post.css';
+import { useState } from "react";
+import client from "../api/client";
+import "./Post.css";
 
 export default function PostForm({ post, categories, onSubmit, onCancel }) {
   const isEdit = Boolean(post);
 
-  const [title, setTitle] = useState(post?.title || '');
-  const [content, setContent] = useState(post?.content || '');
+  const [title, setTitle] = useState(post?.title || "");
+  const [content, setContent] = useState(post?.content || "");
   const [categoryId, setCategoryId] = useState(
-    post?.categoryId ?? categories[0]?.categoryId ?? ''
+    post?.categoryId ?? categories[0]?.categoryId ?? "",
   );
-  const [imageUrl, setImageUrl] = useState(post?.imagePath || '');
-  const [error, setError] = useState('');
+  const [imageUrl, setImageUrl] = useState(post?.imagePath || "");
+  const [deadline, setDeadline] = useState(
+    post?.deadline ? post.deadline.slice(0, 10) : "",
+  );
+  const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
 
   // 이미지 업로드
@@ -21,23 +24,22 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
     if (!file) return;
 
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append("file", file);
 
     setUploading(true);
-    setError('');
+    setError("");
 
     try {
-      const response = await client.post('/api/files/images', formData, {
+      const response = await client.post("/api/files/images", formData, {
         headers: {
-          'Content-Type': 'multipart/form-data',
+          "Content-Type": "multipart/form-data",
         },
       });
 
       setImageUrl(response.data.imageUrl);
     } catch (error) {
       setError(
-        error.response?.data?.message ||
-          '이미지 업로드에 실패했습니다.'
+        error.response?.data?.message || "이미지 업로드에 실패했습니다.",
       );
     } finally {
       setUploading(false);
@@ -49,12 +51,12 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
     e.preventDefault();
 
     if (!title.trim() || !content.trim() || !categoryId) {
-      setError('카테고리, 제목, 내용을 모두 입력해 주세요.');
+      setError("카테고리, 제목, 내용을 모두 입력해 주세요.");
       return;
     }
 
     if (uploading) {
-      setError('이미지 업로드가 완료될 때까지 기다려 주세요.');
+      setError("이미지 업로드가 완료될 때까지 기다려 주세요.");
       return;
     }
 
@@ -63,12 +65,13 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
       content: content.trim(),
       categoryId: Number(categoryId),
       imagePath: imageUrl,
+      deadline: deadline ? `${deadline}T23:59:59` : null,
     });
   };
 
   return (
     <form className="post-form" onSubmit={handleSubmit}>
-      <h2>{isEdit ? '게시글 수정' : '게시글 등록'}</h2>
+      <h2>{isEdit ? "게시글 수정" : "게시글 등록"}</h2>
 
       <label htmlFor="post-category">카테고리</label>
       <select
@@ -88,7 +91,7 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
         id="post-title"
         type="text"
         value={title}
-        maxLength={120}
+        maxLength={100}
         placeholder="제목을 입력하세요."
         onChange={(e) => setTitle(e.target.value)}
       />
@@ -100,6 +103,15 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
         rows={10}
         placeholder="내용을 입력하세요."
         onChange={(e) => setContent(e.target.value)}
+      />
+      <label htmlFor="post-deadline">마감일 (선택)</label>
+      <input
+        id="post-deadline"
+        type="date"
+        value={deadline}
+        min={new Date().toLocaleDateString("sv-SE")}
+        onClick={(e) => e.target.showPicker?.()}
+        onChange={(e) => setDeadline(e.target.value)}
       />
 
       <label htmlFor="post-image">이미지 첨부</label>
@@ -120,10 +132,10 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
             src={imageUrl}
             alt="첨부 이미지"
             style={{
-              maxWidth: '300px',
-              maxHeight: '300px',
-              objectFit: 'contain',
-              marginTop: '10px',
+              maxWidth: "300px",
+              maxHeight: "300px",
+              objectFit: "contain",
+              marginTop: "10px",
             }}
           />
         </div>
@@ -138,10 +150,10 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
 
         <button type="submit" disabled={uploading}>
           {uploading
-            ? '이미지 업로드 중...'
+            ? "이미지 업로드 중..."
             : isEdit
-              ? '수정 완료'
-              : '등록하기'}
+              ? "수정 완료"
+              : "등록하기"}
         </button>
       </div>
     </form>
