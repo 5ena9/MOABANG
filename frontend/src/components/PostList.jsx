@@ -33,6 +33,13 @@ export default function PostList({ posts, categories, onSelectPost }) {
             </div>
 
             <h3 className="post-card-title">{post.title}</h3>
+            {post.imagePath && (
+              <img
+                className="post-card-image"
+                src={post.imagePath}
+                alt={post.title}
+              />
+            )}
             <p className="post-card-preview">{post.content}</p>
 
             <div className="post-meta-row">

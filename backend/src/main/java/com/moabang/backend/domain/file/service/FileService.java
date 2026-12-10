@@ -16,7 +16,7 @@ public class FileService {
 
     private final Cloudinary cloudinary;
 
-    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    private static final long MAX_FILE_SIZE = 100 * 1024 * 1024;
 
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
             "image/jpeg",
@@ -31,7 +31,7 @@ public class FileService {
         }
 
         if (file.getSize() > MAX_FILE_SIZE) {
-            throw new IllegalArgumentException("이미지는 최대 10MB까지 업로드할 수 있습니다.");
+            throw new IllegalArgumentException("이미지는 최대 100MB까지 업로드할 수 있습니다.");
         }
 
         if (!ALLOWED_CONTENT_TYPES.contains(file.getContentType())) {

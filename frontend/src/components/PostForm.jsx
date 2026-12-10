@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import client from '../api/client';
 import './Post.css';
 
 export default function PostForm({ post, categories, onSubmit, onCancel }) {
@@ -9,8 +10,41 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
   const [categoryId, setCategoryId] = useState(
     post?.categoryId ?? categories[0]?.categoryId ?? ''
   );
+  const [imageUrl, setImageUrl] = useState(post?.imagePath || '');
   const [error, setError] = useState('');
+  const [uploading, setUploading] = useState(false);
 
+  // 이미지 업로드
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    setUploading(true);
+    setError('');
+
+    try {
+      const response = await client.post('/api/files/images', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      setImageUrl(response.data.imageUrl);
+    } catch (error) {
+      setError(
+        error.response?.data?.message ||
+          '이미지 업로드에 실패했습니다.'
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // 게시글 등록 및 수정
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -19,10 +53,16 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
       return;
     }
 
+    if (uploading) {
+      setError('이미지 업로드가 완료될 때까지 기다려 주세요.');
+      return;
+    }
+
     onSubmit({
       title: title.trim(),
       content: content.trim(),
       categoryId: Number(categoryId),
+      imagePath: imageUrl,
     });
   };
 
@@ -62,14 +102,46 @@ export default function PostForm({ post, categories, onSubmit, onCancel }) {
         onChange={(e) => setContent(e.target.value)}
       />
 
+      <label htmlFor="post-image">이미지 첨부</label>
+      <input
+        id="post-image"
+        type="file"
+        accept="image/png, image/jpeg, image/gif"
+        onChange={handleImageUpload}
+        disabled={uploading}
+      />
+
+      {uploading && <p>이미지 업로드 중...</p>}
+
+      {imageUrl && (
+        <div>
+          <p>이미지 미리보기</p>
+          <img
+            src={imageUrl}
+            alt="첨부 이미지"
+            style={{
+              maxWidth: '300px',
+              maxHeight: '300px',
+              objectFit: 'contain',
+              marginTop: '10px',
+            }}
+          />
+        </div>
+      )}
+
       {error && <p className="form-error">{error}</p>}
 
       <div className="form-actions">
         <button type="button" onClick={onCancel}>
           취소
         </button>
-        <button type="submit">
-          {isEdit ? '수정 완료' : '등록하기'}
+
+        <button type="submit" disabled={uploading}>
+          {uploading
+            ? '이미지 업로드 중...'
+            : isEdit
+              ? '수정 완료'
+              : '등록하기'}
         </button>
       </div>
     </form>
