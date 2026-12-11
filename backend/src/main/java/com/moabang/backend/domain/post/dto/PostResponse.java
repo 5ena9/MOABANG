@@ -1,6 +1,7 @@
 package com.moabang.backend.domain.post.dto;
 
 import com.moabang.backend.domain.post.Post;
+import jakarta.persistence.Column;
 import lombok.Getter;
 
 import java.time.LocalDate;
@@ -25,6 +26,23 @@ public class PostResponse {
     private final Long daysLeft;
     private final String imagePath;
 
+    @Column(nullable = false, unique = true, length = 30)
+    private String name;
+
+    @Column(nullable = false)
+    private int sortOrder;
+
+    @Column(nullable = false)
+    private boolean adminOnly;
+
+    public void rename(String name) {
+        this.name = name;
+    }
+
+    public void updateSetting(int sortOrder, boolean adminOnly) {
+        this.sortOrder = sortOrder;
+        this.adminOnly = adminOnly;
+    }
 
 
     public PostResponse(Post post) {
