@@ -19,6 +19,10 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Query("UPDATE Post p SET p.status = true WHERE p.status = false AND p.deadline < :now")
     int expireOverduePosts(@Param("now") LocalDateTime now);
 
+    @Modifying
+    @Query("UPDATE Post p SET p.category = :to WHERE p.category = :from")
+    int moveCategory(@Param("from") Category from, @Param("to") Category to);
+
     @Query("""
             SELECT p FROM Post p
             LEFT JOIN FETCH p.category c

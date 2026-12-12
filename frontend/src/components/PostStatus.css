@@ -61,3 +61,14 @@
   border-radius: 12px;
   object-fit: contain;
 }
+
+.post-badge.dday {
+  background-color: #eef2ff;
+  color: #3730a3;
+  font-weight: 700;
+}
+
+.post-badge.dday.urgent {
+  background-color: #c2410c;
+  color: #ffffff;
+}
