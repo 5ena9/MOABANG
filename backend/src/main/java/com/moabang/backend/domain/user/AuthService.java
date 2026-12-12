@@ -27,15 +27,28 @@ public class AuthService {
     @Value("${google.client-id:}")
     private String googleClientId;
 
+    private String validateAndNormalizeHandongEmail(String rawEmail) {
+        String email = rawEmail != null ? rawEmail.trim().toLowerCase() : "";
+        if (!email.endsWith("@handong.ac.kr") && !email.endsWith("@handong.edu")) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "한동대학교 이메일(@handong.ac.kr, @handong.edu)만 사용할 수 있습니다."
+            );
+        }
+        return email;
+    }
+
     public AuthDtos.AuthResponse signup(AuthDtos.SignupRequest request) {
-        if (userRepository.existsByEmail(request.getEmail())) {
+        String email = validateAndNormalizeHandongEmail(request.getEmail());
+
+        if (userRepository.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "이미 가입된 이메일입니다.");
         }
 
         User user = User.builder()
-                .email(request.getEmail())
+                .email(email)
                 .password(passwordEncoder.encode(request.getPassword()))
-                .name(request.getName())
+                .name(request.getName().trim())
                 .build();
 
         User saved = userRepository.save(user);
@@ -46,7 +59,9 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
+        String email = validateAndNormalizeHandongEmail(request.getEmail());
+
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다."));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
@@ -81,16 +96,9 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "이메일 인증이 완료되지 않은 구글 계정입니다.");
         }
 
-        String email = tokenInfo.get("email") != null
-                ? String.valueOf(tokenInfo.get("email")).trim().toLowerCase()
-                : "";
-
-        if (!email.endsWith("@handong.ac.kr") && !email.endsWith("@handong.edu")) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "한동대학교 이메일(@handong.ac.kr, @handong.edu)로만 로그인할 수 있습니다."
-            );
-        }
+        String email = validateAndNormalizeHandongEmail(
+                tokenInfo.get("email") != null ? String.valueOf(tokenInfo.get("email")) : ""
+        );
 
         String rawName = tokenInfo.get("name") != null
                 ? String.valueOf(tokenInfo.get("name")).trim()
