@@ -4,7 +4,7 @@ import com.moabang.backend.domain.category.Category;
 import com.moabang.backend.domain.user.User;
 import jakarta.persistence.*;
 import lombok.*;
-
+import java.time.ZoneId;
 import java.time.LocalDateTime;
 
 @Entity
@@ -74,7 +74,13 @@ public class Post {
         this.content = content;
         this.imagePath = imagePath;
         this.deadline = deadline;
+
+        if(deadline ==null||deadline.isAfter(LocalDateTime.now(ZoneId.of("Asia/Seoul")))){
+            this.status = false;
+        }
     }
+
+
 
     public void closePost() {
         this.status = true;

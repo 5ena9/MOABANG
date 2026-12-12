@@ -13,7 +13,7 @@ import java.util.List;
 public class CategoryService {
     private final CategoryRepository categoryRepository;
     public List<CategoryResponse> getAllCategories() {
-        return categoryRepository.findAll()
+        return categoryRepository.findAllByOrderBySortOrderAsc()
                 .stream()
                 .map(CategoryResponse::from)
                 .toList();
