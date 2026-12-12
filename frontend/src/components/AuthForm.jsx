@@ -5,6 +5,9 @@ import { getErrorMessage } from '../api/client';
 import './Post.css';
 import './Auth.css';
 
+const isHandongEmail = (email) =>
+    email.endsWith('@handong.ac.kr') || email.endsWith('@handong.edu');
+
 // mode: 'login' | 'signup'
 export default function AuthForm({ mode, onSuccess, onSwitchMode, onCancel }) {
     const isSignup = mode === 'signup';
@@ -37,7 +40,9 @@ export default function AuthForm({ mode, onSuccess, onSwitchMode, onCancel }) {
         e.preventDefault();
         setError('');
 
-        if (!email.trim() || !password || (isSignup && !name.trim())) {
+        const normalizedEmail = email.trim().toLowerCase();
+
+        if (!normalizedEmail || !password || (isSignup && !name.trim())) {
             setError(
                 isSignup
                     ? '이름, 이메일, 비밀번호를 모두 입력해 주세요.'
@@ -46,11 +51,16 @@ export default function AuthForm({ mode, onSuccess, onSwitchMode, onCancel }) {
             return;
         }
 
+        if (!isHandongEmail(normalizedEmail)) {
+            setError('한동대학교 이메일(@handong.ac.kr, @handong.edu)만 사용할 수 있습니다.');
+            return;
+        }
+
         setSubmitting(true);
         try {
             const data = isSignup
-                ? await signup({ name: name.trim(), email: email.trim(), password })
-                : await login({ email: email.trim(), password });
+                ? await signup({ name: name.trim(), email: normalizedEmail, password })
+                : await login({ email: normalizedEmail, password });
             onSuccess(data);
         } catch (err) {
             const fallback = isSignup
