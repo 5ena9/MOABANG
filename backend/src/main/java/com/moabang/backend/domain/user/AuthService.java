@@ -38,40 +38,6 @@ public class AuthService {
         return email;
     }
 
-    public AuthDtos.AuthResponse signup(AuthDtos.SignupRequest request) {
-        String email = validateAndNormalizeHandongEmail(request.getEmail());
-
-        if (userRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "이미 가입된 이메일입니다.");
-        }
-
-        User user = User.builder()
-                .email(email)
-                .password(passwordEncoder.encode(request.getPassword()))
-                .name(request.getName().trim())
-                .build();
-
-        User saved = userRepository.save(user);
-        String token = jwtUtil.createToken(saved.getEmail());
-
-        return new AuthDtos.AuthResponse(token, saved.getUserId(), saved.getEmail(), saved.getName());
-    }
-
-    @Transactional(readOnly = true)
-    public AuthDtos.AuthResponse login(AuthDtos.LoginRequest request) {
-        String email = validateAndNormalizeHandongEmail(request.getEmail());
-
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다."));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다.");
-        }
-
-        String token = jwtUtil.createToken(user.getEmail());
-        return new AuthDtos.AuthResponse(token, user.getUserId(), user.getEmail(), user.getName());
-    }
-
     public AuthDtos.AuthResponse googleLogin(String credential) {
         if (googleClientId == null || googleClientId.isBlank()) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "서버에 Google Client ID가 설정되지 않았습니다.");
